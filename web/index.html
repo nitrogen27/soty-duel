@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12272c"><meta name="referrer" content="no-referrer">
+<title>Соты — Два перешейка</title>
+<style>/* GAME_STYLE */</style></head>
+<body>
+<header><div class="wrap top"><a class="brand" href="/" aria-label="Соты, главная"><svg width="35" height="38" viewBox="0 0 35 38" aria-hidden="true"><g fill="currentColor"><path d="m9 2 7 4v8l-7 4-7-4V6z"/><path d="m25 11 7 4v8l-7 4-7-4v-8z"/><path d="m9 20 7 4v8l-7 4-7-4v-8z"/></g></svg>Соты</a><button type="button" class="quiet" id="rules">Правила игры</button></div></header>
+<main class="wrap">
+<div class="title"><div><p class="eyebrow">Карта острова</p><h1>Два перешейка</h1></div><div class="sides"><span><i></i>Бирюзовые</span><span><i></i>Янтарные</span></div></div>
+<div class="layout"><section class="atlas" aria-label="Игровая карта">
+<div class="chart"><svg id="map" role="group" aria-label="Карта из 36 сот. Выбери соту, чтобы увидеть гарнизон и постройку.">
+<defs>
+<linearGradient id="facet" x1="0" x2=".28" y1="0" y2="1"><stop stop-color="#fffadf" stop-opacity=".19"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#071f25" stop-opacity=".14"/></linearGradient>
+<radialGradient id="glint"><stop stop-color="#fffde1"/><stop offset=".25" stop-color="#ffe990" stop-opacity=".7"/><stop offset="1" stop-color="#ffbc5a" stop-opacity="0"/></radialGradient>
+<pattern id="cut-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="3" height="8" fill="#46262d" fill-opacity=".29"/></pattern>
+<pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#90b6b0" stroke-opacity=".08"/></pattern>
+<pattern id="waves" width="109" height="77" patternUnits="userSpaceOnUse"><path d="M6 22q4-3 8 0t8 0m47 38q3-2 6 0t6 0" fill="none" stroke="#81ada4" stroke-opacity=".14" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#grid)"/><rect class="swell" x="-112" y="-80" width="160%" height="160%" fill="url(#waves)"/>
+<g id="world"><g id="coast"></g><g id="tiles"></g><g id="routes" aria-hidden="true" pointer-events="none"></g><g id="effects" aria-hidden="true" pointer-events="none"></g></g></svg>
+<output class="map-scale" id="scale" aria-label="Масштаб">1×</output>
+</div>
+<div class="map-hint" id="map-hint" role="status" hidden><span id="hint-text"></span><span id="march-count" hidden></span></div>
+<div class="key"><span><b>★</b> Столица</span><span><b>≋</b> Поле</span><span><b>▥</b> Казарма</span><span><b>6</b> Бойцы</span><span id="cut-key" hidden><i class="hatch-sample"></i>Без снабжения</span></div>
+</section>
+<aside aria-label="Управление партией">
+<div class="panel"><div class="panelhead"><p class="eyebrow" id="phase">Режим боя</p><h2 id="heading">Новая партия</h2><p id="subtitle">Захвати столицу соперника. На карте она отмечена звездой.</p></div>
+<fieldset id="pace-picker" aria-label="Режим боя" hidden>
+<label><input name="pace" type="radio" value="realtime" checked><span><strong>Реальное время</strong><small>Оба играют одновременно</small></span></label>
+<label><input name="pace" type="radio" value="turns"><span><strong>Пошаговый бой</strong><small>По 3 приказа за ход</small></span></label>
+</fieldset>
+<div id="turn-info" hidden>
+<div class="clock-line"><span>Осталось приказов</span><strong id="turn-count"></strong></div>
+<div class="turn-track" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
+<div id="clock" hidden><div class="clock-line"><span>До снабжения</span><strong id="remaining"></strong></div><div class="time-track"><i id="time-bar"></i></div></div>
+<div id="actions"></div><p class="error" id="notice" role="status"></p></div>
+<div class="summary"><h3 id="tile-title">Силы на острове</h3><div id="tile-info"></div></div>
+</aside></div>
+</main>
+<dialog id="guide"><div class="dialoghead"><h2>Правила игры</h2><button class="quiet" id="close" aria-label="Закрыть правила">Закрыть</button></div>
+<p>У каждого игрока 18 сот. Звезда отмечает столицу. Возьми столицу соперника, чтобы выиграть.</p>
+<h3>Два касания</h3><p>Коснись своей соты, затем цели. Для переброски выбери свою соту, к которой ведёт путь по твоей территории. Для атаки выбери соседнюю вражескую соту. Один боец остаётся, остальные отправляются к цели. Повторное касание исходной соты или касание моря снимает выбор.</p>
+<h3>Пошаговый бой</h3><p>Первыми ходят бирюзовые. Каждый игрок отдаёт три приказа подряд, затем ход автоматически переходит сопернику. Переброска и атака стоят по одному приказу. Можно снова отправить тот же отряд из новой соты. Если свободных бойцов нет, ход переходит раньше. Время на обдумывание не ограничено. Снабжение обеих сторон происходит после хода янтарных.</p>
+<h3>Реальное время</h3><p>Отряды из разных сот могут идти одновременно. Если в соте остался один боец и к нему уже идёт подкрепление, можно заранее указать следующую цель. Снабжение приходит каждые 6 секунд, бот отдаёт приказ примерно раз в 2,4 секунды.</p>
+<h3>Бой</h3><p>При равенстве сил у защитника остаётся один боец. В реальном времени встречные отряды сначала сражаются на границе. Одновременное подкрепление присоединяется к гарнизону до боя. Одновременный захват столиц даёт ничью.</p>
+<h3>Перешеек и снабжение</h3><p>Штриховка отмечает соты, отрезанные от своей столицы. В них казармы не получают бойцов, даже если рядом есть своё поле. Перебрасывать отряды через разрыв нельзя. Внутри отрезанного участка можно перемещать бойцов и атаковать соседние вражеские соты. Восстанови непрерывный путь к столице, и казармы снова смогут получить пополнение при следующем снабжении.</p>
+<h3>Масштаб</h3><p>Используй два пальца, колесо мыши или клавиши + и −. Увеличенную карту можно перетаскивать.</p></dialog>
+<script type="module">/* GAME_SCRIPT */</script></body></html>
