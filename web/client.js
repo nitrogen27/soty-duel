@@ -5,7 +5,7 @@ const url=new URL(location.href);
 let room=/^[a-f0-9]{32}$/.test(url.searchParams.get('g')||'')?url.searchParams.get('g'):null;
 const inviteParams=new URLSearchParams(location.hash.slice(1));
 let invitation=inviteParams.get('invite');
-let choosing=false,training=false,lessonStep=0,turnView=false;
+let choosing=false,training=false,lessonStep=0,turnView=0;
 let match=null,state=newGame(),focus=null,busy=false,problem='',locked=false;
 let zoom=1,pan={x:0,y:0},view={w:1,h:1},centers=[],radius=1;
 const commands=new Commands();
@@ -316,17 +316,17 @@ let hexPaths=[];
 function geometry(){
   const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h||!match)return;
   view={w,h};svg.setAttribute('viewBox','0 0 '+w+' '+h);
-  const vertical=(w<h)!==turnView;
+  const angles=w<h?[DIAGONAL,-Math.PI/2,0]:[DIAGONAL,0,-Math.PI/2];
   const padding=parseFloat(getComputedStyle(byId('tools')).top)||0;
   const gap=Math.min(h*.21,Math.max(padding+(w<h?57:48),Math.min(h*.106,94)));
-  const layout=layoutIsland(Math.max(100,w-Math.min(w*.06,80)),Math.max(100,h-gap*2-12),match.side,vertical);
+  const layout=layoutIsland(Math.max(100,w-26),Math.max(100,h-gap*2-18),match.side,angles[turnView]);
   radius=layout.radius;centers=layout.centers;
   effects.replaceChildren();
-  hexPaths=centers.map(p=>polygon(p.x,p.y,radius,vertical?0:-90));
+  hexPaths=centers.map(p=>polygon(p.x,p.y,radius,layout.angle));
   const shore=byId('coast');shore.replaceChildren();
   const d=hexPaths.join(' ');
-  for(const [stroke,size,offset] of [['#05263e',.44,.14],['#76c9d0',.29,.1],['#e1f4e3',.21,.09],['#765639',.18,.085],['#c99451',.16,.045],['#ffe1a0',.13,0],['#183335',.06,0]]){
-    svgEl('path',{d,fill:stroke,stroke,'stroke-width':Math.max(size*radius,1),transform:'translate(0 '+offset*radius+')','stroke-linejoin':'round',opacity:size===.44?.45:1},shore);
+  for(const [stroke,size] of [['#42656a',15],['#1b3c44',12],['#69847f',6],['#d9d4a9',3]]){
+    svgEl('path',{d,fill:stroke,stroke,'stroke-width':size,'stroke-linejoin':'round'},shore);
   }
   const firstLayout=!tiles.childElementCount;
   camera();draw();
@@ -341,28 +341,23 @@ function draw(){
     const reachable=!training&&canAct()&&focus!==null&&targetInRange(state.cells,match.side,focus,i,regions);
     const color=tileColor(c.side,i);
     const g=svgEl('g',{class:regions[i].connected?'cell':'cell cut-off',role:'button',tabindex:'0','data-cell':i,'aria-label':'Сота '+tileName(i)+'. '+describe(i),'aria-pressed':src},tiles);
-    svgEl('path',{d:hexPaths[i],class:'hex',fill:color,stroke:'#123c46','stroke-width':clamp(radius*.036,1,3)},g);
+    svgEl('path',{d:hexPaths[i],class:'hex',fill:color,stroke:'#36534e','stroke-width':1},g);
     svgEl('path',{d:hexPaths[i],fill:'url(#facet)','pointer-events':'none'},g);
     if(!regions[i].connected)
       svgEl('path',{d:hexPaths[i],fill:'url(#cut-hatch)','pointer-events':'none'},g);
+    const inset=scale=>'translate('+p.x+' '+p.y+') scale('+scale+') translate('+(-p.x)+' '+(-p.y)+')';
     if (match && state.lastOrders[1-match.side]?.to===i && !src && c.side!==match.side) {
       // Mark the bot's destination while the player considers the next order.
-      svgEl('path',{d:hexPaths[i],transform:'translate('+p.x+' '+p.y+') scale(.91) translate('+(-p.x)+' '+(-p.y)+')',
+      svgEl('path',{d:hexPaths[i],transform:inset(.91),
         fill:'none',stroke:'#fff1bb','stroke-width':2.5,'pointer-events':'none'},g);
     }
-    const symbol=building(i,c),f=clamp(radius*.53,12,32)*(c.units>=1000?.7:c.units>=100?.87:1);
-    const dy=symbol?radius*.22:0;
-    const inset=scale=>'translate('+p.x+' '+p.y+') scale('+scale+') translate('+(-p.x)+' '+(-p.y)+')';
-    svgEl('path',{d:hexPaths[i],transform:inset(.946),fill:'none',stroke:teamInk[c.side],'stroke-opacity':'.48','stroke-width':clamp(radius*.02,.6,1.7)},g);
-    if(TERRAIN[i].capital)svgEl('path',{d:hexPaths[i],transform:inset(.9),fill:'none',stroke:'#ffdf77','stroke-width':clamp(radius*.055,1.3,4)},g);
-    const n=svgEl('text',{x:p.x,y:p.y+dy,'font-size':f,class:'troops'},g);n.textContent=c.units;
-    if(symbol)iconAt(g,symbol,p.x,p.y-radius*.33,clamp(radius*(symbol==='crown'?.68:.51),12,48),'#ffedc2');
+    tileLabel(g,i,c,p.x,p.y,radius);
     if(training && lessons[lessonStep]?.[focus===null?0:1]===i)
       svgEl('path',{class:'lesson-glow',d:hexPaths[i],transform:inset(.87),fill:'#ffffa0','fill-opacity':.14,stroke:'#fffbac','stroke-width':clamp(radius*.09,3,7)},g);
     if(src||reachable){
       const enemy=c.side!==match?.side;
       const style=src?'source':enemy?'hostile':'friendly';
-      svgEl('path',{d:hexPaths[i],class:'outline '+style,transform:'translate('+p.x+' '+p.y+') scale(.87) translate('+(-p.x)+' '+(-p.y)+')',
+      svgEl('path',{d:hexPaths[i],class:'outline '+style,transform:inset(.87),
         fill:'none','pointer-events':'none'},g);
     }
     g.onkeydown=e=>{

@@ -4,20 +4,26 @@ import {layoutIsland,examples} from '../web/presentation.js';
 import {NEIGHBORS} from '../src/game.js';
 import {makePage} from '../src/page.js';
 
-for(const [w,h,vertical] of [[1370,680,false],[360,680,true],[815,290,false],[1200,710,true]]){
-  test('Обе стороны видят симметричное поле '+w+'×'+h,()=>{
-    const a=layoutIsland(w,h,0,vertical),b=layoutIsland(w,h,1,vertical);
+for(const [w,h,angle] of [[1370,680],[367,678],[815,290],[1200,710,-Math.PI/2],[815,290,0]]){
+  test('Обе стороны видят симметричное поле '+w+'×'+h+' '+(angle??'по диагонали'),()=>{
+    const a=layoutIsland(w,h,0,angle),b=layoutIsland(w,h,1,angle);
     assert.equal(a.radius,b.radius);
     a.centers.forEach(({x,y},i)=>{
       assert.equal(x,-b.centers[i].x);assert.equal(y,-b.centers[i].y);
-      assert.ok(Math.abs(x)+a.radius*(vertical?1:Math.sqrt(3)/2)<=w/2+.001);
-      assert.ok(Math.abs(y)+a.radius*(vertical?Math.sqrt(3)/2:1)<=h/2+.001);
+      assert.ok(Math.abs(x)+a.radius<=w/2+.001);
+      assert.ok(Math.abs(y)+a.radius<=h/2+.001);
       for(const j of NEIGHBORS[i])assert.ok(Math.abs(Math.hypot(x-a.centers[j].x,y-a.centers[j].y)-a.radius*Math.sqrt(3))<1e-6);
     });
     for(let i=0;i<18;i++){
       const own=a.centers[i],guest=b.centers[i+18];
-      assert.ok(vertical?own.y>0:own.x<0);
       assert.ok(own.x===guest.x && own.y===guest.y);
+    }
+    const capital=a.centers[8];
+    if(angle===undefined){
+      assert.ok(capital.x<0 && capital.y>0);
+      assert.ok(Math.abs(Math.atan2(-capital.y,-capital.x)+.55)<1e-8);
+    }else{
+      assert.ok(angle===0?capital.x<0:capital.y>0);
     }
   });
 }

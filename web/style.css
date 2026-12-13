@@ -31,7 +31,7 @@ button svg,.view-tools svg,.key svg,.army svg,.crest svg,fieldset svg,#clock svg
 @media(hover:hover){
   button:hover,a:hover{filter:brightness(1.16)}
   fieldset span:hover{border-color:var(--gold)}
-  .cell:hover .hex{filter:brightness(1.1)}
+  .cell:hover .hex{filter:brightness(1.07)}
 }
 /* Title and the live encounter sit on opposite sides of the painted horizon. */
 #splash{background:linear-gradient(180deg,transparent 46%,#00133100 50%,#00152855 64%,#00162896 87%,#00122285);text-align:center}
@@ -100,6 +100,7 @@ dialog{max-width:calc(100% - 24px);max-height:calc(100dvh - var(--top) - var(--b
 #guide h3+p{margin-top:6px}
 .key{flex-wrap:wrap;gap:9px 16px;margin:17px auto 5px;color:#ffdfa0}
 .key span{gap:5px;font-size:14px}
+.key b{font:700 19px Georgia,serif}
 .key i{background:repeating-linear-gradient(125deg,#563e32 0 3px,#edc499 3px 6px);width:18px;height:16px;border:1px solid var(--gold);border-radius:4px}
 #reports{flex-direction:column;margin:18px 0}
 #reports p{margin:5px 0}
@@ -111,18 +112,20 @@ dialog{max-width:calc(100% - 24px);max-height:calc(100dvh - var(--top) - var(--b
 #map{touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
 #map.drag{cursor:grabbing}
 .cell{cursor:pointer;outline:none}
-.cell:focus-visible .hex{stroke:#fff4ab;stroke-width:4}
+.cell:focus-visible .hex,.cell:hover .hex{stroke:#f6edbe;stroke-width:2}
 #effects,.outline,.cell text,.cell use{pointer-events:none}
 #effects .centered{transform-box:fill-box;transform-origin:center}
 .troops{font-family:Georgia,serif;font-weight:800;fill:#fffbe8;stroke:#0b223d;stroke-width:.088em;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central}
-.cell.cut-off .hex{stroke:#753628;stroke-width:2}
-.outline{stroke-width:1.75;stroke-dasharray:3 4}
+.cell text,.example-tile text{pointer-events:none;stroke:none;fill:#162c2b;font-family:Georgia,serif;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.cell.cut-off .hex{stroke:#723d36;stroke-width:1.75}
+.cell.cut-off text{paint-order:stroke;stroke:#ffedc7;stroke-width:2px;stroke-linejoin:round}
+.outline{stroke-width:1.5;stroke-dasharray:3 4}
 .outline.source{stroke:#fffacd;stroke-width:3;stroke-dasharray:none;fill:#fff6a2;fill-opacity:.16}
-.outline.friendly{stroke:#e3fcff;opacity:.73}
-.outline.hostile{stroke:#fffdb5;stroke-width:3;stroke-dasharray:7 4;fill:#ffb574;fill-opacity:.12}
+.outline.friendly{stroke:#214941;opacity:.72}
+.outline.hostile{stroke:#9b3e1a;stroke-width:2.5;stroke-dasharray:7 4;fill:#ffb574;fill-opacity:.14}
 .glass{pointer-events:none;position:absolute;left:50%;transform:translateX(-50%);border:1px solid #d6b87bcf;box-shadow:0 6px 20px #0005,inset 0 0 0 3px #00102c55;background:var(--glass);border-radius:16px}
-#score{--me:var(--teal);--them:#ff9e59;top:var(--top);gap:18px;padding:0 20px;height:53px;overflow:hidden}
-#score.amber{--me:#ff9e59;--them:var(--teal)}
+#score{--me:#80d2b4;--them:#e5ae77;top:var(--top);gap:18px;padding:0 20px;height:53px;overflow:hidden}
+#score.amber{--me:#e5ae77;--them:#80d2b4}
 .army{gap:9px;color:var(--me);font-weight:600;white-space:nowrap;min-width:94px;justify-content:space-between}
 .army strong{color:var(--text);font:700 23px var(--serif)}
 .army:last-of-type{color:var(--them)}

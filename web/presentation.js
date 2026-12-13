@@ -2,17 +2,19 @@ import {TERRAIN,newGame,resolveBatch,validateOrder} from '../src/game.js';
 
 // The server, saved games, orders and tile names always use world coordinates.
 // Only positions rotate. Text, buildings and counters stay upright.
-export function layoutIsland(w,h,side,vertical) {
+// Original phone layout, with the same angle for the centres and outlines.
+export const DIAGONAL = -0.55;
+export function layoutIsland(w,h,side,angle=DIAGONAL) {
   const sign=side===1?-1:1;
+  const cs=Math.cos(angle),sn=Math.sin(angle);
   const points=TERRAIN.map(tile=>{
-    const x=sign*tile.x*Math.sqrt(3)/2,y=sign*tile.y*1.5;
-    return vertical?{x:y,y:-x}:{x,y};
+    const x=tile.x*Math.sqrt(3)/2,y=tile.y*1.5;
+    return {x:sign*(x*cs-y*sn),y:sign*(x*sn+y*cs)};
   });
-  const a=Math.sqrt(3)/2;
-  const xMax=Math.max(...points.map(p=>Math.abs(p.x)))+(vertical?1:a);
-  const yMax=Math.max(...points.map(p=>Math.abs(p.y)))+(vertical?a:1);
-  const radius=Math.min(w/(2*xMax),h/(2*yMax));
-  return {radius,centers:points.map(p=>({x:p.x*radius,y:p.y*radius}))};
+  const reachX=Math.max(...points.map(p=>Math.abs(p.x)))+1;
+  const reachY=Math.max(...points.map(p=>Math.abs(p.y)))+1;
+  const radius=Math.min(w/(2*reachX),h/(2*reachY));
+  return {radius,angle,centers:points.map(p=>({x:p.x*radius,y:p.y*radius}))};
 }
 
 // The opening examples use the same validation, combat and supply as online play.
@@ -33,6 +35,6 @@ export function examples() {
   const siege=newGame();
   Object.assign(siege.cells[30],{side:0,units:12});
   const win=example(siege,30,26,'Победа',
-    'Захвати столицу с короной, чтобы победить. Одиннадцать бойцов одолеют семь защитников.');
+    'Захвати столицу со звездой, чтобы победить. Одиннадцать бойцов одолеют семь защитников.');
   return [attack,transfer,feed,win];
 }

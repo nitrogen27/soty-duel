@@ -27,9 +27,9 @@
 <symbol id="copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM4 16V3h12"/></symbol>
 <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fffdd5"/><stop offset=".44" stop-color="#ffdf83"/><stop offset=".52" stop-color="#eda43c"/><stop offset="1" stop-color="#ffdd70"/></linearGradient>
 <linearGradient id="face" x2="0" y2="1"><stop stop-color="#fffce1"/><stop offset=".47" stop-color="#fff2b3"/><stop offset=".5" stop-color="#ffda79"/><stop offset="1" stop-color="#ed9e3a"/></linearGradient>
-<linearGradient id="facet" x1="0" y1="0" x2=".28" y2="1"><stop stop-color="#fffadf" stop-opacity=".24"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#071f25" stop-opacity=".19"/></linearGradient>
+<linearGradient id="facet" x1="0" x2=".28" y1="0" y2="1"><stop stop-color="#fffadf" stop-opacity=".19"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#071f25" stop-opacity=".14"/></linearGradient>
 <radialGradient id="glint"><stop stop-color="#fffde1"/><stop offset=".25" stop-color="#ffe990" stop-opacity=".7"/><stop offset="1" stop-color="#ffbc5a" stop-opacity="0"/></radialGradient>
-<pattern id="cut-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="3" height="8" fill="#46262d" fill-opacity=".4"/></pattern>
+<pattern id="cut-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="3" height="8" fill="#46262d" fill-opacity=".29"/></pattern>
 <path id="wordmark" fill-rule="evenodd" d="M97 5 94 41 80 22 58 16Q30 19 30 55T57 94Q84 94 97 70L94 99Q78 110 53 110Q0 110 0 56T54 0Q77 0 88 6ZM160 0Q214 0 214 55T160 110Q106 110 106 55T160 0ZM160 15Q136 15 136 55T160 95Q184 95 184 55T160 15ZM223 3H320L323 36 308 21 285 20V94L298 107H245L258 94V20L235 21 220 36ZM329 3H381L369 15V43H385Q424 43 424 74 424 107 385 107H329L341 95V15ZM369 58V92H380Q396 92 396 75T380 58ZM422 3H474L462 15V95L474 107H422L434 95V15Z"/>
 </defs></svg>
 <main id="stage">
@@ -130,7 +130,7 @@
 <dialog id="guide" class="panel">
 <button class="dismiss" id="close" aria-label="Закрыть правила"><svg><use href="#cross"/></svg></button>
 <h2>Правила игры</h2>
-<div class="key"><span><svg><use href="#crown"/></svg>Столица</span><span><svg><use href="#wheat"/></svg>Поле</span><span><svg><use href="#fort"/></svg>Казарма</span><span><i></i>Без снабжения</span></div>
+<div class="key"><span><b>★</b> Столица</span><span><b>≋</b> Поле</span><span><b>▥</b> Казарма</span><span><i></i>Без снабжения</span></div>
 <p>Захвати вражескую столицу, чтобы победить. Число на соте показывает, сколько в ней бойцов.</p>
 <button class="small" id="practice">Попробовать на карте</button>
 <h3>Два касания</h3><p>Коснись своей соты, затем цели. Для переброски выбери свою соту, к которой ведёт путь по твоей территории. Для атаки выбери соседнюю вражескую соту. Один боец остаётся, остальные отправляются к цели. Повторное касание исходной соты или касание моря снимает выбор.</p>
@@ -138,5 +138,5 @@
 <h3>Реальное время</h3><p>Отряды из разных сот могут идти одновременно. Если в соте остался один боец и к нему уже идёт подкрепление, можно заранее указать следующую цель. Снабжение приходит каждые 6 секунд, бот отдаёт приказ примерно раз в 2,4 секунды.</p>
 <h3>Бой</h3><p>При равенстве сил у защитника остаётся один боец. В реальном времени встречные отряды сначала сражаются на границе. Одновременное подкрепление присоединяется к гарнизону до боя. Одновременный захват столиц даёт ничью.</p>
 <h3>Перешеек и снабжение</h3><p>Каждое поле даёт одного бойца одной казарме за цикл. Если полей мало, казармы пополняются по очереди. Штриховка отмечает соты, отрезанные от своей столицы. В них казармы не получают бойцов, даже если рядом есть своё поле. Перебрасывать отряды через разрыв нельзя. Внутри отрезанного участка можно перемещать бойцов и атаковать соседние вражеские соты. Восстанови непрерывный путь к столице, и казармы снова смогут получить пополнение при следующем снабжении.</p>
-<h3>Масштаб</h3><p>Используй два пальца, колесо мыши или клавиши + и −. Увеличенную карту можно перетаскивать. Кнопка поворота меняет ориентацию карты. В дуэли каждый видит свою столицу снизу или слева.</p></dialog>
+<h3>Масштаб</h3><p>Используй два пальца, колесо мыши или клавиши + и −. Увеличенную карту можно перетаскивать. Кнопка поворота меняет ориентацию карты. В начале дуэли у каждого своя столица слева внизу, а вражеская справа вверху.</p></dialog>
 <script type="module">/* GAME_SCRIPT */</script></body></html>

@@ -47,7 +47,7 @@ function initTools(){
   };
   document.addEventListener('fullscreenchange',()=>setSymbol('fullscreen',document.fullscreenElement?'contract':'expand',document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран'));
   byId('rotate').onclick=()=>{
-    turnView=!turnView;resetView();geometry();
+    turnView=(turnView+1)%3;resetView();geometry();
   };
   byId('scale').onclick=()=>{
     if(zoom>=1.95){resetView();camera()}else magnify(zoom<1.38?1.5/zoom:2.1/zoom);
@@ -92,27 +92,24 @@ function initTools(){
 function iconAt(parent,type,x,y,size,color){
   svgEl('use',{href:'#'+type,x:x-size/2,y:y-size/2,width:size,height:size,color,'pointer-events':'none'},parent);
 }
-function building(id,c){
-  if(TERRAIN[id].capital)return 'crown';
-  return c.building==='field'?'wheat':c.building==='barracks'?'fort':null;
+function tileLabel(parent,id,c,x,y,r,example=false){
+  const symbol=TERRAIN[id].capital?'★':c.building==='field'?'≋':c.building==='barracks'?'▥':'';
+  const size=(example?(symbol?28:34):clamp(r*.53,12,24))*(c.units>=1000?.7:c.units>=100?.87:1);
+  svgEl('text',{x,y:y+(symbol?r*.22:0),'font-size':size},parent).textContent=c.units;
+  if(symbol)svgEl('text',{x,y:y-r*.36,'font-size':clamp(r*.47,10,20)},parent).textContent=symbol;
 }
-function polygon(x,y,r,angle=-90){
+function polygon(x,y,r,angle=0){
   return Array.from({length:6},(_,i)=>{
-    const a=(angle+i*60)*Math.PI/180;
+    const a=angle+(i*60-90)*Math.PI/180;
     return (i?'L':'M')+(x+r*Math.cos(a)).toFixed(2)+' '+(y+r*Math.sin(a)).toFixed(2);
   }).join(' ')+'Z';
 }
 function sampleToken(parent,x,id,c){
-  const box=svgEl('g',{transform:'translate('+x+' 48)'},parent);
-  const gold=TERRAIN[id].capital;
-  for(const [offset,r,fill,stroke] of [
-    [5,45,'#0a1e2b','#04162a'],[3,44,teamDark[c.side],'#0c2132'],
-    [0,44,tileColor(c.side,id),gold?'#ffd36f':teamInk[c.side]],[0,41,'url(#facet)',teamDark[c.side]]]){
-    svgEl('path',{d:polygon(0,offset,r),fill,stroke,'stroke-width':2,'stroke-linejoin':'round'},box);
-  }
-  const symbol=building(id,c);
-  if(symbol)iconAt(box,symbol,0,-16,24,'#fcf1c8');
-  svgEl('text',{x:0,y:symbol?13:1,class:'troops','font-size':symbol?28:34},box).textContent=c.units;
+  const box=svgEl('g',{class:'example-tile',transform:'translate('+x+' 48)'},parent);
+  const d=polygon(0,0,44,DIAGONAL);
+  svgEl('path',{d,fill:tileColor(c.side,id),stroke:'#d9d4a9','stroke-width':3},box);
+  svgEl('path',{d,fill:'url(#facet)',stroke:'#36534e','stroke-width':1},box);
+  tileLabel(box,id,c,0,0,44,true);
   return box;
 }
 

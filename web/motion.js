@@ -1,11 +1,11 @@
 // Effects live in the map's coordinate system and never intercept a tap.
 const effects=document.getElementById('effects');
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-const teamInk=["#95ffe3","#ffda91"];
-const teamDark=["#06584f","#893915"];
+const teamInk=['#abffe0','#ffd094'];
+const teamDark=['#115749','#82441f'];
 
 function tileColor(side,id) {
-  const tones=side?["#dc692d","#e47732","#d9602a"]:["#129c94","#10aba0","#14958f"];
+  const tones=side?['#dfa572','#d89965','#e6b07d']:['#77c3ae','#85c9b3','#70b8a7'];
   return tones[id%3];
 }
 
