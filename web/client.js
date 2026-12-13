@@ -20,7 +20,12 @@ const secondSeat=room && stored(room)?.invite &&
   (url.searchParams.get('seat')==='2'||(invitation && invitation===stored(room).invite));
 const seatKey=secondSeat?room+':guest':room;
 let seat=room?stored(seatKey):null;
-function roomUrl(id,inv){const u=new URL(location.pathname,location.origin);u.searchParams.set('g',id);if(!inv&&secondSeat&&id===room)u.searchParams.set('seat','2');if(inv)u.hash='invite='+inv+(match?.turn?'&pace=turns':'');return u.href}
+function roomUrl(id){
+  const u=new URL('/',location.origin);
+  u.searchParams.set('g',id);
+  if(secondSeat&&id===room)u.searchParams.set('seat','2');
+  return u.href;
+}
 function svgEl(name,attrs={},parent){const e=document.createElementNS(SVG,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent?.append(e);return e}
 function elem(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 function tileName(i){return String.fromCharCode(65+TERRAIN[i].y+2)+(TERRAIN[i].x+11)}
@@ -239,6 +244,9 @@ function render(){
   const showFinal=match?.ready&&state.winner!==null;
   byId('battle').hidden=!playing&&!showFinal;
   byId('splash').hidden=!home;
+  byId('share-home').hidden=!home;
+  if(match?.ready && byId('share-dialog').open && byId('share-dialog').dataset.kind==='invite')
+    byId('share-dialog').close();
   byId('lobby').hidden=playing||home;
   byId('menu').hidden=!playing;
   byId('stage').classList.toggle('playing',playing);
@@ -287,12 +295,20 @@ function render(){
     labels(match.turn?'Пошаговый бой':'Реальное время','Пригласи соперника',match.turn?
       'Отправь другу ссылку. Ты ходишь первым. У каждого по три приказа за ход.':
       'Отправь другу ссылку. Бой начнётся, когда он займёт второе место.');
-    const invite=roomUrl(room,seat.invite), field=elem('input',null,'linkbox');field.value=invite;field.readOnly=true;field.setAttribute('aria-label','Ссылка для второго игрока');
+    const payload=inviteShare(location.origin,match,seat.invite);
+    if(!payload){
+      notice('Открой партию в браузере, где создано приглашение.');
+      return;
+    }
+    const field=elem('input',null,'linkbox');
+    field.value=payload.url;field.readOnly=true;field.setAttribute('aria-label','Ссылка для второго игрока');
     field.onclick=()=>field.select();
-    actions.append(field,button('Скопировать приглашение',async()=>{
-      try{await navigator.clipboard.writeText(invite);notice('Приглашение скопировано.')}
-      catch{field.focus();field.select();notice('Ссылка выделена. Скопируй её и отправь другу.')}
-    },true));return;
+    const share=button('Поделиться',()=>openShare(payload,true),true);
+    share.classList.add('share-trigger');
+    share.setAttribute('aria-haspopup','dialog');
+    share.prepend(byId('share-home').querySelector('svg').cloneNode(true));
+    actions.append(field,share,button('Скопировать приглашение',()=>copyLink(field,notice,'Приглашение скопировано.')));
+    return;
   }
   if(showFinal){
     const draw=state.winner==='draw';

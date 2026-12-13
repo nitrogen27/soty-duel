@@ -1,3 +1,4 @@
+import {withPreview} from './src/preview.js';
 import {createServer} from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync,readFileSync} from 'node:fs';
@@ -35,8 +36,10 @@ export function makeServer(databasePath=process.env.SQLITE_PATH||'data/soty.sqli
         res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=86400'});
         res.end(req.method==='HEAD'?null:asset);return;
       }
-      if(url.pathname==='/'&&req.method==='GET'){
-        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'no-referrer'});res.end(page);return;
+      if(url.pathname==='/'&&['GET','HEAD'].includes(req.method)){
+        const scheme=req.socket.encrypted?'https:':'http:';
+        const origin=new URL(scheme+'//'+(req.headers.host||'localhost')).origin;
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'no-referrer'});res.end(req.method==='HEAD'?null:withPreview(page,origin));return;
       }
       res.writeHead(404);res.end();
     }catch{if(!res.headersSent)res.writeHead(500);res.end()}

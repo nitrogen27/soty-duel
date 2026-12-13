@@ -63,6 +63,19 @@ function initTools(){
     byId('practice').hidden=!!room||training;
     byId('guide').showModal();byId('guide').scrollTop=0;
   };
+  byId('share-home').onclick=byId('menu-share').onclick=()=>openShare(gameShare(location.origin));
+  byId('share-duel').onclick=()=>{
+    byId('share-dialog').close();
+    byId('opponent').querySelector('[value="duel"]').checked=true;
+    byId('start').click();
+  };
+  byId('share-url').onclick=e=>e.target.select();
+  byId('share-copy').onclick=()=>copyLink(byId('share-url'),shareStatus,'Ссылка скопирована.');
+  byId('share-dialog').addEventListener('close',()=>{
+    byId('share-url').value='';
+    byId('share-device').onclick=null;
+    document.querySelectorAll('[data-network]').forEach(a=>a.removeAttribute('href'));
+  });
   byId('practice').onclick=()=>{byId('guide').close();startLesson()};
   byId('menu').onclick=()=>{
     if(training){finishLesson();return}
@@ -87,6 +100,41 @@ function initTools(){
     if(choosing&&!room&&!training){choosing=false;render()}
     else if(inBattle())clearSelection();
   });
+}
+
+async function copyLink(field,report,success){
+  try{
+    await navigator.clipboard.writeText(field.value);
+    if(field.isConnected && field.value)report(success);
+  }catch{
+    if(!field.isConnected || !field.value)return;
+    field.focus();field.select();field.setSelectionRange(0,field.value.length);
+    report('Ссылка выделена. Скопируй её вручную.');
+  }
+}
+function shareStatus(message){byId('share-status').textContent=message}
+function openShare(payload,isInvite=false){
+  const dialog=byId('share-dialog'),device=byId('share-device');
+  dialog.dataset.kind=isInvite?'invite':'game';
+  byId('share-title').textContent=isInvite?'Пригласить друга':'Поделиться игрой';
+  byId('share-description').textContent=isInvite?
+    'По ссылке может войти любой. Соперником станет первый, кто нажмёт «Занять место».':
+    'Ссылка откроет главную страницу игры. Можно сыграть с ботом или позвать друга.';
+  byId('share-duel').hidden=isInvite||!!room||training;
+  byId('share-url').value=payload.url;
+  const links=shareLinks(payload);
+  for(const a of dialog.querySelectorAll('[data-network]'))a.href=links[a.dataset.network];
+  device.hidden=typeof navigator.share!=='function';
+  device.onclick=async()=>{
+    try{await navigator.share(payload)}
+    catch(e){
+      if(e.name!=='AbortError' && dialog.open && byId('share-url').value===payload.url)
+        shareStatus('Не удалось открыть список приложений. Выбери сервис выше или скопируй ссылку.');
+    }
+  };
+  shareStatus('');
+  dialog.showModal();
+  dialog.scrollTop=0;
 }
 
 function iconAt(parent,type,x,y,size,color){

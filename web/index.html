@@ -3,6 +3,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#062139"><meta name="referrer" content="no-referrer">
 <title>Соты — Два перешейка</title>
+<meta name="description" content="Захвати столицу соперника в дуэли с другом или ботом. Играй по ходам или в реальном времени прямо в браузере.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Соты — Два перешейка">
+<meta property="og:description" content="Два перешейка, 36 сот и одна цель. Захвати столицу соперника в дуэли с другом или ботом.">
+<meta property="og:image" content="/art/strait.webp">
+<meta property="og:image:alt" content="Две крепости по берегам пролива">
+<meta name="twitter:card" content="summary_large_image">
 <style>/* GAME_STYLE */</style></head>
 <body>
 <svg width="0" height="0" class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -12,6 +19,8 @@
 <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
 <symbol id="contract" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
 <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="share-icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m7.6 10.6 7.8-4.2m-7.8 7 7.8 4.2"/></symbol>
+<symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></symbol>
 <symbol id="menu-bars" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
 <symbol id="turn-board" viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 6M4 3v6h6M9 13l4-4 3 3-4 4z"/></symbol>
 <symbol id="helm" viewBox="0 0 24 24"><path d="M4 11V8a8 6 0 0 1 16 0v3l-6 2v9l6-3v-6M4 13v6l6 3v-9l-6-2M12 2v7"/></symbol>
@@ -113,11 +122,39 @@
 <nav id="tools">
   <button id="menu" class="round" aria-label="Меню партии" title="Меню партии" hidden><svg><use href="#menu-bars"/></svg></button>
   <button id="rules" class="round" aria-label="Правила игры" title="Правила игры"><svg><use href="#book"/></svg></button>
+  <button id="share-home" class="round" aria-haspopup="dialog" aria-label="Поделиться" title="Поделиться игрой" hidden><svg aria-hidden="true"><use href="#share-icon"/></svg><b>Поделиться</b></button>
   <span></span>
   <button id="sound" class="round" aria-label="Включить звук" title="Включить звук"><svg><use href="#silent"/></svg></button>
   <button id="fullscreen" class="round" aria-label="На весь экран" title="На весь экран" hidden><svg><use href="#expand"/></svg></button>
 </nav>
 </main>
+<dialog id="share-dialog" class="panel" aria-labelledby="share-title" aria-describedby="share-description">
+  <button class="dismiss" aria-label="Закрыть окно отправки"><svg><use href="#cross"/></svg></button>
+  <div class="share-art" aria-hidden="true"></div>
+  <h2 id="share-title"></h2>
+  <p id="share-description"></p>
+  <div class="networks">
+    <a data-network="telegram" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 18 33 7q2-1 1.5 2l-5 23q-.4 2-2.7.5l-10-7.3q-1-.8 0-1.8l11-10.2q.7-.9-.5-.3L13 22.2q-1.2.9-3 .2l-5-1.7Q2 19.6 5 18"/></svg>
+      Telegram
+    </a>
+    <a data-network="whatsapp" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7.5 27a14 14 0 1 1 5.3 5.1L5 34.5Z" fill="none" stroke="white" stroke-width="2.6"/><path d="M12 14q.7-2 2-2h1.7l2.2 5-2 2.4a11 11 0 0 0 5.3 5l2.2-2.6 5 2.3q.7 4.7-4.8 4.6C18 27.8 10.1 20 12 14Z"/></svg>
+      WhatsApp
+    </a>
+    <a data-network="threads" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="none" stroke="white" stroke-width="2.95" stroke-linecap="round" stroke-linejoin="round" d="M33 14C31.5 7.6 27.1 4.1 20.1 4.1 11.3 4.1 6.6 10 6.6 20c0 10.1 4.8 15.9 13.5 15.9 7.7 0 13-4.1 13-9.4 0-5.2-4.5-8.3-11.9-8.3-4.8 0-7.3 2-7.3 5.2 0 2.8 2.3 4.6 5.4 4.6 4.4 0 6.6-3.1 6.6-8.3 0-5.6-2-8.2-6.1-8.2-2.4 0-4.3 1-5.4 2.6"/></svg>
+      Threads
+    </a>
+  </div>
+  <button id="share-device" class="small" hidden><svg aria-hidden="true"><use href="#share-icon"/></svg>Другие приложения</button>
+  <div class="share-link">
+    <input id="share-url" aria-label="Ссылка для отправки" readonly>
+    <button id="share-copy" aria-label="Скопировать ссылку" title="Скопировать ссылку"><svg aria-hidden="true"><use href="#copy-icon"/></svg>Копировать</button>
+  </div>
+  <p id="share-status" role="status"></p>
+  <button id="share-duel" class="action">Пригласить в дуэль</button>
+</dialog>
 <dialog id="game-menu" class="panel">
 <button class="dismiss" aria-label="Закрыть меню"><svg><use href="#cross"/></svg></button>
 <p class="eyebrow" id="mode-label"></p><h2>Два перешейка</h2>
@@ -125,6 +162,7 @@
 <button class="action" id="continue">Продолжить</button>
 <button class="small" id="menu-sound" hidden></button>
 <button class="small" id="menu-rules">Правила игры</button>
+<button class="small" id="menu-share" aria-haspopup="dialog">Поделиться игрой</button>
 <a class="small" href="/">В главное меню</a>
 </dialog>
 <dialog id="guide" class="panel">
