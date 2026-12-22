@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Соты, настольная версия</title>
+<meta name="claude:search" content="Стратегия «Соты» в 3D: ночной архипелаг из 36 каменных сот над тёмной водой, меловые цифры на плитах, рыцари, казармы и пшеничные поля. Игрок двигает, приближает и поворачивает наклонную камеру, отправляет отряды и захватывает столицу бота.">
+<style>
+@font-face{font-family:Pt;src:url(/*PT_CYR*/) format('woff2');unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:Pt;src:url(/*PT_LAT*/) format('woff2')}
+@font-face{font-family:Cap;font-weight:700;src:url(/*CORM_CYR*/) format('woff2');unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+:root{color-scheme:dark;--gold:#a47a48;--cream:#efe2c6;--u:clamp(.62px,100vw/1640,1.5px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#020304}
+body{font:18px/1.35 Pt,Georgia,serif;color:var(--cream);height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#stage{position:relative;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage>canvas{position:absolute;inset:0;touch-action:none;cursor:grab;outline:none}
+#stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#0000 50%,#010204d9 108%)}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.float{position:absolute;left:0;top:0;line-height:1;font-family:Cap;font-weight:700;-webkit-text-stroke:.12em #2a0f06;paint-order:stroke fill;color:#ffe27a}
+.plus{color:#bfe6dc;-webkit-text-stroke-color:#06231f}
+#top,.keys,#tools,#scroll,#hint{z-index:1}
+#top{position:absolute;inset:0 0 auto;pointer-events:none;display:flex;justify-content:space-between;padding:0 calc(var(--u)*21)}
+.side{position:relative;width:calc(var(--u)*314);height:calc(var(--u)*50);font-size:calc(var(--u)*25);line-height:calc(var(--u)*29);white-space:nowrap}
+.side img{position:absolute;left:0;top:0;width:calc(var(--u)*65);z-index:1}
+.side i{position:absolute;left:calc(var(--u)*50);right:0;top:0;height:calc(var(--u)*34);background:var(--gold);clip-path:polygon(0 0,95% 0,100% 42%,94% 100%,0 100%)}
+.side i:after{content:"";position:absolute;inset:0 calc(var(--u)*2.600) calc(var(--u)*2.200) 0;clip-path:inherit;background:linear-gradient(90deg,#123331,#15302d 45%,#0b0b09 88%)}
+.side b{position:absolute;left:calc(var(--u)*112);top:0;font-weight:400;text-shadow:0 2px 3px #000}
+#foe img{left:auto;right:0}#foe i{left:0;right:calc(var(--u)*50);transform:scaleX(-1)}#foe i:after{background:linear-gradient(90deg,#57300f,#3a200d 45%,#100b07 88%)}#foe b{left:auto;right:calc(var(--u)*115)}
+h1{margin:0;font:700 calc(var(--u)*37)/calc(var(--u)*36) Cap,Georgia,serif;color:#d9c49d;display:flex;align-items:center;gap:calc(var(--u)*11);height:calc(var(--u)*38);text-transform:uppercase;letter-spacing:.02em;text-shadow:0 2px 5px #000,0 0 14px #000}
+h1 svg{width:calc(var(--u)*36);height:calc(var(--u)*36);stroke:none;color:#cbb58c;filter:drop-shadow(0 2px 3px #000)}
+h1:before,h1:after{content:"";width:calc(var(--u)*66);height:calc(var(--u)*8);background:linear-gradient(90deg,#0000,var(--gold)) 0 50%/88% 1.5px no-repeat,conic-gradient(from 45deg,var(--gold) 0) 100% 50%/calc(var(--u)*7) calc(var(--u)*7) no-repeat}
+h1:after{transform:scaleX(-1)}
+.keys{position:absolute;left:calc(var(--u)*26);bottom:calc(var(--u)*21);display:flex;gap:calc(var(--u)*6)}
+.keys button{width:calc(var(--u)*64);transition:filter .15s,transform .15s}.keys img{display:block;width:100%}
+.keys button:hover{filter:brightness(1.3);transform:translateY(-2px)}
+#tools{position:absolute;right:calc(var(--u)*14);top:50%;transform:translateY(-58%);width:calc(var(--u)*58);padding:calc(var(--u)*9) 0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*7);background:linear-gradient(90deg,#17110ce8,#0d0a08e8);border:1.5px solid #6d5232;border-radius:calc(var(--u)*24);box-shadow:0 4px 16px #000a}
+#tools button{width:calc(var(--u)*50);height:calc(var(--u)*50);display:grid;place-items:center;color:#d8b67c}
+#tools svg{width:calc(var(--u)*38);height:calc(var(--u)*38);border:1.5px solid #a07a48;border-radius:50%;padding:calc(var(--u)*7);background:#120d0a}
+#tools button:hover svg,#tools [aria-pressed=true] svg{background:#4b3218;color:#ffe3ae;border-color:#e0b46c}
+#play .go{display:none}#play[data-on="1"] .go{display:block}#play[data-on="1"] .st{display:none}
+#scroll{position:absolute;right:calc(var(--u)*26);bottom:calc(var(--u)*29);width:calc(var(--u)*202);height:calc(var(--u)*50);background:url(/*SCROLL*/) 0 0/100% 100%;color:#20140a;display:flex;align-items:center;justify-content:center;gap:.45em;font-size:calc(var(--u)*23);white-space:nowrap;padding-bottom:calc(var(--u)*4)}
+#hint{position:absolute;left:50%;bottom:calc(var(--u)*34);transform:translateX(-50%);max-width:44vw;text-align:center;font-size:max(16px,calc(var(--u)*21));text-shadow:0 1px 3px #000,0 0 10px #000,0 0 18px #000;pointer-events:none}
+#hint.warn{color:#ffb27d}
+dialog{border:2px solid var(--gold);border-radius:6px;background:linear-gradient(#1c1511,#0f0b09);color:var(--cream);padding:26px 32px 28px;width:min(500px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 70px #000;text-wrap:pretty}
+dialog::backdrop{background:#020304b8}
+dialog h2{font:700 40px/1.05 Cap,Georgia,serif;margin:0 0 14px;color:#e6d2a8}
+dialog p{margin:0 0 12px}dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;margin:0 0 18px}dt{color:#e5b873}dd{margin:0}
+dialog button{display:block;width:100%;min-height:48px;margin-top:10px;font-size:20px;border:2px solid var(--gold);border-radius:4px;background:#2b2018}
+dialog button.main{background:linear-gradient(#17464a,#0d2b2e);border-color:#4a959b}dialog button:hover{filter:brightness(1.25)}
+/* на узком экране кнопки не меньше пальца */
+@media(max-width:900px){.side{font-size:19px;line-height:24px;width:138px;height:36px}.side i{height:27px;left:20px}.side img{width:42px}.side b{left:52px}#foe i{right:20px}#foe b{right:52px}h1{font-size:25px;height:30px}h1 svg,h1:before,h1:after{display:none}#top{padding:0 8px}
+ .keys{left:8px;bottom:12px;gap:3px}.keys button{width:46px}#tools{right:6px;width:48px;gap:0;border-radius:22px;padding:4px 0}#tools button{width:44px;height:44px}#tools svg{width:33px;height:33px;padding:6px}
+ #scroll{right:8px;bottom:16px;width:158px;height:40px;font-size:18px}#hint{bottom:76px;max-width:80vw}}
+</style></head><body>
+<main id="stage">
+<div id="labels" aria-hidden="true"></div>
+<div id="top">
+  <div class="side"><img src="/*GEM0*/" alt=""><i></i><b id="own">Ты 18</b></div>
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><path id="blade" d="M2 2l6 1 15 16 3-3 2 2-3.500 4 4 4 1.500.1.6 2.400-2 2-2.400-.6L26 28l-4-4-4 4-2-2 3.500-3.600L3 8z"/><use href="#blade" transform="translate(32 0) scale(-1 1)"/></g></svg>Соты</h1>
+  <div class="side" id="foe"><img src="/*GEM1*/" alt=""><i></i><b id="foe-n">Бот 18</b></div>
+</div>
+<div class="keys">
+  <button id="b-wheat" aria-label="Следующая казарма" title="Следующая казарма"><img src="/*WHEAT*/" alt=""></button>
+  <button id="b-helm" aria-label="Самый сильный отряд" title="Самый сильный отряд"><img src="/*HELM*/" alt=""></button>
+  <button id="b-swords" aria-label="Атаковать слабую соту" title="Атаковать слабую соту"><img src="/*SWORDS*/" alt=""></button>
+  <button id="b-flag" aria-label="К своей столице" title="К своей столице (пробел)"><img src="/*FLAG*/" alt=""></button>
+</div>
+<div id="tools" role="group" aria-label="Управление партией">
+  <button id="play" aria-label="Пауза" title="Пауза"><svg viewBox="0 0 24 24"><path class="st" d="M8 5v14M16 5v14" stroke-width="3.500"/><path class="go" d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
+  <button id="fast" aria-pressed="false" aria-label="Двойная скорость" title="Двойная скорость"><svg viewBox="0 0 24 24"><path d="M2 5l10 7-10 7zM12 5l10 7-10 7z" fill="currentColor"/></svg></button>
+  <button id="turn" aria-label="Повернуть камеру" title="Повернуть камеру (Q, E)"><svg viewBox="0 0 24 24"><path stroke-width="2.600" d="M8 4L3 9l5 5M4 9h10a6 6 0 0 1 0 11h-2"/></svg></button>
+  <button id="whole" aria-label="Вся карта" title="Вся карта (M)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.500"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg></button>
+  <button id="again" aria-label="Новая партия" title="Новая партия"><svg viewBox="0 0 24 24"><path d="M5 22V3m0 1c6-3 9 3 15 0v10c-6 3-9-3-15 0" fill="currentColor"/></svg></button>
+  <button id="gear" aria-label="Правила и настройки" title="Правила и настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.500" stroke-width="3.500"/><path stroke-width="3.500" stroke-linecap="butt" d="M12 1v4m0 14v4M1 12h4m14 0h4M4.200 4.200L7 7m10 10l2.800 2.800M19.800 4.200L17 7M7 17l-2.800 2.800"/></svg></button>
+</div>
+<div id="hint" role="status">Выбери отряд, затем цель</div>
+<div id="scroll">Снабжение <span id="sec">0:06</span></div>
+</main>
+<dialog id="pause"><h2>Новая партия</h2><p>Текущая партия закончится без результата.</p><button class="main" data-new>Начать заново</button><button data-close>Вернуться в бой</button></dialog>
+<dialog id="guide"><h2>Правила</h2>
+<p>Захвати столицу бота. Выбери свою соту, затем цель: один боец останется, остальные пойдут.</p>
+<p>Перебрасывать можно по цепочке своих сот, атаковать только соседнюю. Силы вычитаются, при равенстве соту держит защитник.</p>
+<p>Каждые 6 секунд одно поле даёт бойца одной казарме, если они связаны со столицей.</p>
+<dl><dt>Колесо, + и −</dt><dd>масштаб</dd><dt>Перетаскивание, WASD</dt><dd>движение камеры</dd><dt>Правая кнопка, Q и E</dt><dd>поворот камеры</dd><dt>Пробел</dt><dd>к своей столице</dd><dt>M</dt><dd>вся карта</dd></dl>
+<button class="main" data-close>Понятно</button><button id="sound">Включить звук</button></dialog>
+<dialog id="end"><h2 id="end-title"></h2><p id="end-text"></p><button class="main" data-new>Сыграть ещё раз</button></dialog>
+<img id="ground" src="/*GROUND*/" alt="" hidden>
+<script>/*THREE*/</script>
+<script>{
+/*GAME*/
+}</script></body></html>
