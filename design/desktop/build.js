@@ -8,4 +8,8 @@ const font=f=>data(f+'-normal.woff2','font/woff2'),pic=f=>data(f+'.webp','image/
 const parts={PT_CYR:font('pt-serif-cyrillic-400'),PT_LAT:font('pt-serif-latin-400'),CORM_CYR:font('cormorant-sc-cyrillic-700'),
   GEM0:pic('ui-gem0'),GEM1:pic('ui-gem1'),WHEAT:pic('ui-wheat'),HELM:pic('ui-helm'),SWORDS:pic('ui-swords'),FLAG:pic('ui-flag'),SCROLL:pic('ui-scroll'),GROUND:pic('ground'),THREE:text('three.bundle.js'),
   GAME:['../../src/game.js','../../src/bot.js','models.js','game-view.js'].map(f=>`// ===== ${f.replace('../../','')}\n${plain(f)}`).join('\n')};
-write(new URL('../desktop.html',here),text('page.html').replace(/\/\*([A-Z_]+\d?)\*\//g,(m,k)=>parts[k]??m));
+const page=text('page.html').replace(/\/\*([A-Z_]+\d?)\*\//g,(m,k)=>parts[k]??m);
+write(new URL('../desktop.html',here),page);
+// та же сцена в режиме постановочной битвы
+write(new URL('../battle.html',here),page.replace('<html lang="ru">','<html lang="ru" data-show="battle">').replace('<title>Соты, настольная версия','<title>Соты, битва на перешейке')
+  .replace(/content="Стратегия «Соты» в 3D[^"]*"/,'content="Анимированная 3D-сцена битвы из стратегии «Соты»: рыцари рубятся на каменном перешейке над тёмным морем, падают метеоры, гремят взрывы, горит земля, течёт водопад, из труб идёт дым. Камеру можно двигать, приближать и поворачивать."'));
